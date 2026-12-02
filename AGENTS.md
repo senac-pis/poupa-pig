@@ -1,7 +1,57 @@
 # AGENTS.md
 
-Instruções para agentes de IA (Claude Code, Codex, Copilot etc.) que trabalham neste repositório.
-Pessoas da equipe também podem usar este arquivo como resumo das regras do projeto.
+Spec do projeto (PRD, TECH e TASKS) e instruções para agentes de IA (Claude Code, Codex, Copilot
+etc.) que trabalham neste repositório. Pessoas da equipe também podem usar este arquivo como resumo
+das regras do projeto.
+
+## Spec do projeto
+
+### PRD: o produto
+
+- **Problema:** muita gente compra por impulso, principalmente online, e se arrepende depois. Os
+  apps de finanças registram o gasto que já aconteceu; falta algo que crie uma pausa **antes** da
+  compra.
+- **Público-alvo:** pessoas que querem controlar o consumo por impulso, sem perfil técnico, usando
+  o navegador.
+- **Objetivo:** fazer a pessoa esperar uma quarentena antes de comprar e mostrar quanto ela
+  economizou ao desistir.
+- **Funcionalidades:** cadastro e login; itens com quarentena (criar, listar com busca e filtros,
+  editar, remover); categorias próprias; decisão "Comprei" ou "Desisti"; dashboard mensal com o
+  porquinho da economia; reviews de produtos compartilhadas entre usuários; configurações da conta
+  (nome, foto, senha, cor principal, exclusão).
+- **Fora do escopo:** extensão da quarentena, lembretes, ranking de categorias, simulador "e se
+  tivesse comprado tudo", preço via API externa e exportação do histórico.
+- **Detalhes:** [Escopo (PDF)](docs/ESCOPO.pdf) e [requisitos funcionais, não funcionais e regras
+  de negócio](docs/REQUISITOS.md).
+
+### TECH: arquitetura e decisões
+
+- **Stack:** PHP 8 puro, MySQL/MariaDB (XAMPP), Tailwind CSS v4 via CDN e JavaScript puro. Sem
+  framework, Composer ou build (ver [Stack](#stack)).
+- **Camadas:** página (`frontend/pages`) → controller → service → model → MySQL (ver
+  [Como o código está organizado](#como-o-código-está-organizado)).
+- **Decisões:**
+  - Toda escrita é **POST → redirect → GET**: o controller nunca gera HTML e recarregar a página
+    não reenvia o formulário.
+  - SQL só nos models, sempre com **PDO e prepared statements**.
+  - O usuário vem **sempre da sessão** (`requireLogin()`) e toda query filtra por `user_id`.
+  - Erros e sucessos viajam como **código** (`errors.php` / `success.php`); a tela mostra a
+    mensagem.
+  - O produto das reviews é ligado ao item **pelo nome**, sem chave estrangeira, porque cada
+    pessoa digita o nome do seu jeito (ver [Banco de dados](docs/BANCO.md)).
+  - Drawers e modais abrem pela URL (`?action=new`, `?action=edit&id=5`), sem framework de
+    front.
+- **Documentação técnica:** [Front-end](docs/FRONTEND.md), [Back-end](docs/BACKEND.md) e
+  [Banco de dados](docs/BANCO.md).
+
+### TASKS: planejamento e acompanhamento
+
+- **Quadro:** as tarefas e o cronograma ficam no
+  [Trello](https://trello.com/invite/b/6a8a682f172e2057c6c1dd4c/ATTIe238042ab16ef4737719ffb31929012388465147/poupa-pig).
+- **Fluxo:** card no Trello → issue no GitHub → branch → commits → pull request com review →
+  merge (ver [Git: branch, commit e PR](#git-branch-commit-e-pr)).
+- **Pendente:** recuperação de senha por e-mail (as telas existem, falta o backend) e sair da
+  conta (logout).
 
 ## O projeto
 
